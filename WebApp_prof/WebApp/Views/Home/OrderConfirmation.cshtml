@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Confirmation de Commande";
+}
+
+<div class="text-center">
+    <h1 class="display-4">✓ Commande Créée avec Succès!</h1>
+</div>
+
+@if (ViewBag.Message != null)
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")" role="alert">
+                @ViewBag.Message
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Order != null)
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Détails de la Commande</h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Numéro de Commande:</dt>
+                        <dd class="col-sm-8">
+                            <strong>@(ViewBag.Order.ContainsKey("name") ? ViewBag.Order["name"] : "N/A")</strong>
+                        </dd>
+                        
+                        <dt class="col-sm-4">ID:</dt>
+                        <dd class="col-sm-8">@ViewBag.Order["id"]</dd>
+                        
+                        <dt class="col-sm-4">Client:</dt>
+                        <dd class="col-sm-8">
+                            @if (ViewBag.Order.ContainsKey("partner_id") && ViewBag.Order["partner_id"] != null)
+                            {
+                                @ViewBag.Order["partner_id"]
+                            }
+                            else
+                            {
+                                <span>N/A</span>
+                            }
+                        </dd>
+                        
+                        <dt class="col-sm-4">Date de Commande:</dt>
+                        <dd class="col-sm-8">
+                            @(ViewBag.Order.ContainsKey("date_order") ? ViewBag.Order["date_order"] : "N/A")
+                        </dd>
+                        
+                        <dt class="col-sm-4">Montant Total:</dt>
+                        <dd class="col-sm-8">
+                            <strong class="text-success">
+                                @(ViewBag.Order.ContainsKey("amount_total") ? ViewBag.Order["amount_total"] : "0.00") €
+                            </strong>
+                        </dd>
+                        
+                        <dt class="col-sm-4">État:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">
+                                @(ViewBag.Order.ContainsKey("state") ? ViewBag.Order["state"] : "N/A")
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                    ← Retour à la liste des produits
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-6 text-center">
+            <p>Aucun détail de commande disponible.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                Retour à l'accueil
+            </a>
+        </div>
+    </div>
+}

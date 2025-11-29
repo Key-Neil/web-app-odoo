@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <p>Enter your database connection details below.</p>
+</div>
+
+@if (ViewBag.Message != null)
+{
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="alert @(ViewBag.Success == true ? "alert-success" : "alert-danger")" role="alert">
+                @ViewBag.Message
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Products == null)
+{
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <form asp-controller="Home" asp-action="Connect" method="post">
+            <div class="mb-3">
+                <label for="url" class="form-label">URL</label>
+                <input type="text" class="form-control" id="url" name="url" value="http://localhost:8069/" required />
+            </div>
+            <div class="mb-3">
+                <label for="databaseName" class="form-label">Database Name</label>
+                <input type="text" class="form-control" id="databaseName" name="databaseName" value="keyandco" required />
+            </div>
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" value="jeuxbra@gmail.com" required />
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" value="admin" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Load products</button>
+        </form>
+    </div>
+</div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <h2>Liste des Produits</h2>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Référence</th>
+                        <th>Prix</th>
+                        <th>Quantité Disponible</th>
+                        <th>Catégorie</th>
+                        <th>Max Invités</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in ViewBag.Products)
+                    {
+                        <tr>
+                            <td>@product["id"]</td>
+                            <td>@product["name"]</td>
+                            <td>@(product.ContainsKey("default_code") && product["default_code"] != null ? product["default_code"] : "N/A")</td>
+                            <td>@(product.ContainsKey("list_price") ? product["list_price"] : "0.00")</td>
+                            <td>@(product.ContainsKey("qty_available") ? product["qty_available"] : "0")</td>
+                            <td>@(product.ContainsKey("categ_id") ? product["categ_id"] : "N/A")</td>
+                            <td>@(product.ContainsKey("max_guests") ? product["max_guests"] : "N/A")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            
+            <hr class="my-4" />
+            
+            <h2>Créer une Commande</h2>
+            <div class="card">
+                <div class="card-body">
+                    <form asp-controller="Home" asp-action="CreateOrder" method="post">
+                        <input type="hidden" name="url" value="http://localhost:8069/" />
+                        <input type="hidden" name="databaseName" value="keyandco" />
+                        <input type="hidden" name="sessionId" value="@ViewBag.SessionId" />
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="productId" class="form-label">Produit</label>
+                                <select class="form-select" id="productId" name="productId" required>
+                                    <option value="">-- Sélectionner un produit --</option>
+                                    @foreach (var product in ViewBag.Products)
+                                    {
+                                        <option value="@product["id"]">@product["name"] - @(product.ContainsKey("list_price") ? product["list_price"] : "0.00") €</option>
+                                    }
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-3 mb-3">
+                                <label for="quantity" class="form-label">Quantité</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" step="1" required />
+                            </div>
+                            
+                            <div class="col-md-3 mb-3">
+                                <label for="partnerId" class="form-label">Client ID</label>
+                                <input type="number" class="form-control" id="partnerId" name="partnerId" value="1" min="1" required />
+                                <small class="form-text text-muted">Par défaut: 1 (utilisez un ID client valide)</small>
+                            </div>
+                            
+                            <div class="col-md-2 mb-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-success w-100">Créer Commande</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
